@@ -7,7 +7,7 @@ import MisSolicitudes from './MisSolicitudes';
 export default function Dashboard({ user }) {
   const [refreshKey, setRefreshKey] = useState(0);
   const [miCalle, setMiCalle] = useState('');
-  const [casaKey, setCasaKey] = useState(0);
+  const [geocodeKey, setGeocodeKey] = useState(0);
   const formRef = useRef(null);
   const solicitudesRef = useRef(null);
 
@@ -25,7 +25,7 @@ export default function Dashboard({ user }) {
   };
 
   const usarMiCasa = () => {
-    setCasaKey(k => k + 1);
+    setGeocodeKey(k => k + 1);
     formRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
@@ -59,7 +59,7 @@ export default function Dashboard({ user }) {
                 </button>
               )}
               <div ref={formRef}>
-                <SolicitudRecogidaForm key={casaKey} simple onSuccess={handleSuccess} initialCalle={miCalle} />
+                <SolicitudRecogidaForm simple onSuccess={handleSuccess} initialCalle={miCalle} geocodeTrigger={geocodeKey} />
               </div>
             </div>
             <div className="w-full lg:w-80 flex-shrink-0" ref={solicitudesRef}>

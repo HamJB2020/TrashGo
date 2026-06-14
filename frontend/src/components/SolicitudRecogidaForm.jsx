@@ -96,7 +96,7 @@ function calcularCoste(tipos, cuando, urgencia, peso) {
   return maxPrecio * (peso || 1) * (MULTIPLICADOR_CUANDO[cuando] || 1) * (MULTIPLICADOR_URGENCIA[urgencia] || 1);
 }
 
-export default function SolicitudRecogidaForm({ simple, onSuccess, initialCalle }) {
+export default function SolicitudRecogidaForm({ simple, onSuccess, initialCalle, geocodeTrigger }) {
   const [posicion, setPosicion] = useState(null);
   const [formData, setFormData] = useState({
     calle: '',
@@ -167,7 +167,7 @@ export default function SolicitudRecogidaForm({ simple, onSuccess, initialCalle 
         }
       })();
     }
-  }, [initialCalle]);
+  }, [initialCalle, geocodeTrigger]);
 
   const manejarMovimientoPin = useCallback(async (lat, lng) => {
     setPosicion([lat, lng]);
