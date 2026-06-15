@@ -169,7 +169,7 @@ exports.listadoDisponibles = async (req, res) => {
     const { estado = 'pendiente', tipoResiduo, pais, pagina = 1, limite = 20 } = req.query;
     const skip = (parseInt(pagina) - 1) * parseInt(limite);
 
-    const filtro = { estado, rider_id: null };
+    const filtro = { estado, rider_id: null, pagado: true };
 
     if (tipoResiduo) {
       filtro.tipo_residuo = { $in: [tipoResiduo.toLowerCase()] };
@@ -178,7 +178,7 @@ exports.listadoDisponibles = async (req, res) => {
     let filtroExtra = {};
     if (pais) {
       filtro.pais = pais;
-      filtroExtra = { estado, rider_id: null, pais: { $ne: pais } };
+      filtroExtra = { estado, rider_id: null, pagado: true, pais: { $ne: pais } };
     }
 
     const [recogidas, total, otrasCount] = await Promise.all([
