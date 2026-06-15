@@ -1,37 +1,25 @@
 # TrashGo
 
-App de recogida de residuos a domicilio.
+Recogida de residuos a domicilio. Pides, pagas, te lo recogen.
 
-**Stack:** React 18 + Node.js/Express + MongoDB  
-**Deploy:** Vercel (frontend) + Render (backend)
+**Stack:** React 18 + Express + MongoDB  
+**Deploy:** Vercel (front) + Render (back)
 
-## Estructura
+## Lo que hace
+
+- Registro con rol (usuario/rider) y país
+- Solicitud de recogida: eliges tipo, peso, cuándo y pagan
+- El rider acepta, completa y cobra el 80%
+- Notificaciones, historial, incidencias, reagendar
+
+## Estructura rápida
 
 ```
-backend/
-  src/
-    server.js          — entry point
-    config/database.js — conexión MongoDB
-    models/            — Usuario, Recogida, Contacto, Auditoria
-    controllers/       — auth, recogida, contacto
-    middleware/auth.js — verificación JWT
-    routes/            — auth, recogidas, contacto
-
-frontend/
-  src/
-    App.js             — router principal
-    components/        — cada pantalla y componente
-    services/api.js    — cliente Axios
-    tailwind.config.js — colores personalizados
+backend/  → server.js, controllers, models, routes
+frontend/ → App.js, components/, services/api.js
 ```
 
-## Stack real
-
-Backend: Express, Mongoose, JWT, bcryptjs  
-Frontend: React 18, React Router, Leaflet, Axios, Tailwind  
-BD: MongoDB Atlas
-
-## Variables de entorno
+## Variables
 
 Backend: `MONGO_URI`, `JWT_SECRET`, `PORT`, `FRONTEND_URL`  
 Frontend: `REACT_APP_API_URL`
