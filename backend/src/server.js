@@ -2,10 +2,12 @@ const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 require('dotenv').config();
-require('./config/database');
+
+const { state: db } = require('./config/database');
 
 const app = express();
 
+app.disable('x-powered-by');
 app.use(helmet());
 app.use(cors({
   origin: (origin, callback) => {
@@ -26,8 +28,33 @@ app.use(cors({
 }));
 app.use(express.json({ limit: '10kb' }));
 
+// Liveness: answers as soon as the process is up, so the platform can tell
+// "deployed but database unreachable" apart from "crash on boot".
 app.get('/health', (req, res) => {
-  res.status(200).json({ status: 'OK', timestamp: new Date().toISOString() });
+  res.status(200).json({
+    status: 'OK',
+    timestamp: new Date().toISOString(),
+    uptime: Math.round(process.uptime()),
+    database: db.status,
+  });
+});
+
+// Readiness: 503 until the database is available.
+app.get('/ready', (req, res) => {
+  if (db.connected) {
+    return res.status(200).json({ status: 'ready', database: db.status });
+  }
+
+  return res.status(503).json({
+    status: 'not ready',
+    database: db.status,
+    error: db.lastError,
+  });
+});
+
+app.use('/api', (req, res, next) => {
+  if (db.connected) return next();
+  return res.status(503).json({ error: 'Base de datos no disponible' });
 });
 
 app.use('/api/auth', require('./routes/auth'));
@@ -47,6 +74,27 @@ app.use((err, req, res, next) => {
 
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => {
-  console.log(`Servidor iniciado en puerto ${PORT}`);
+const server = app.listen(PORT, () => {
+  console.log(`[api] listening on port ${PORT}`);
+  console.log(`[api] database: ${db.status}`);
+});
+
+server.on('error', (error) => {
+  console.error(`[api] failed to start: ${error.message}`);
+  process.exit(1);
+});
+
+// Managed platforms send SIGTERM before stopping the instance.
+function shutdown(signal) {
+  console.log(`[api] ${signal} received, closing server`);
+  server.close(() => process.exit(0));
+  setTimeout(() => process.exit(1), 10000).unref();
+}
+
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('SIGINT', () => shutdown('SIGINT'));
+
+// Last-resort guard: log instead of dying silently.
+process.on('unhandledRejection', (reason) => {
+  console.error('[api] unhandled rejection:', reason);
 });

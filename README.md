@@ -2,7 +2,7 @@
 
 **On-demand waste collection platform.** A customer schedules a pickup, pays online, and a rider accepts and collects it — with live requests, role-based dashboards and a full audit trail.
 
-[![Live demo](https://img.shields.io/badge/Live_demo-trash--go--ashy.vercel.app-00C853?style=flat-square&logo=vercel&logoColor=white)](https://trash-go-ashy.vercel.app)
+[![Frontend](https://img.shields.io/badge/Frontend-trash--go--ashy.vercel.app-000000?style=flat-square&logo=vercel&logoColor=white)](https://trash-go-ashy.vercel.app)
 [![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
 [![React](https://img.shields.io/badge/React_18-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev)
 [![Node.js](https://img.shields.io/badge/Node.js-339933?style=flat-square&logo=nodedotjs&logoColor=white)](https://nodejs.org)
@@ -13,6 +13,8 @@
 TrashGo is a full-stack marketplace that connects households with independent waste collectors. It covers the entire flow: registration with role selection, a request form with waste type, weight, address and schedule, online payment, rider assignment, completion, notifications, incidents and rescheduling.
 
 The project is a single repository with an Express/MongoDB API and a React SPA, both deployed independently.
+
+> **Demo status:** the frontend is online, but the API is currently being redeployed on Render. Until it is back, the interface loads without data — run the stack locally with the steps below for a full walkthrough.
 
 ## Features
 
@@ -83,7 +85,8 @@ All routes are prefixed with `/api`. Protected routes require `Authorization: Be
 | `PUT` | `/notificaciones/:id/leer` | Mark a notification as read |
 | `POST` | `/contacto` | Contact form |
 | `POST` | `/incidencias` | Report an incident |
-| `GET` | `/health` | Service health check |
+| `GET` | `/health` | Liveness check, includes database state |
+| `GET` | `/ready` | Readiness check, `503` while the database is unavailable |
 
 ## Getting started
 
@@ -124,11 +127,32 @@ npm start
 | `REACT_APP_API_URL` | Base URL of the API, e.g. `http://localhost:5000/api` |
 | `REACT_APP_ENV` | `development` or `production` |
 
-The API exposes `GET /health` for uptime checks and deployments.
+## Deployment
 
-## Deployment notes
+The API targets Render and the SPA targets Vercel. A [`render.yaml`](render.yaml) blueprint is included for one-click service creation.
 
-The public demo runs the API on Render's free tier, which suspends idle instances. The first request after a period of inactivity can take up to a minute while the service wakes up. The frontend is a static build hosted on Vercel.
+| Render setting | Value |
+|---|---|
+| Root Directory | `backend` |
+| Build Command | `npm install` |
+| Start Command | `npm start` |
+| Health Check Path | `/health` |
+| Environment | `MONGO_URI`, `JWT_SECRET`, `FRONTEND_URL` (plus optional `JWT_EXPIRATION`, `PORT`) |
+
+**Checklist**
+
+1. Set `MONGO_URI` to the Atlas connection string including the database name (`/trashgo`).
+2. In MongoDB Atlas → *Network Access*, allow Render's egress: `0.0.0.0/0` (the free tier has no static IPs).
+3. Set `FRONTEND_URL` to the deployed frontend origin — the API rejects unknown origins.
+4. Health check must point to `/health`; `/ready` returns `503` while the database is down.
+
+**Troubleshooting a failed deploy**
+
+- `502` or a restart loop right after deploy: the API cannot reach MongoDB. Check `MONGO_URI` and the Atlas IP allowlist; the logs now show `[db] connection to <host> failed: <reason>` without exposing credentials.
+- The process stays alive when the database is unreachable and retries with exponential backoff, so a database outage no longer marks the deploy as crashed.
+- Free instances suspend when idle, so the first request after inactivity can take up to a minute.
+
+The frontend is a static build hosted on Vercel and reads the API URL from `REACT_APP_API_URL`.
 
 ## Roadmap
 
@@ -143,4 +167,4 @@ MIT — see [LICENSE](LICENSE).
 
 ## Español
 
-Plataforma de recogida de residuos a domicilio. El cliente solicita una recogida, paga y un rider la acepta y la completa. Incluye roles de usuario y rider, 16 tipos de residuo, mapa, pagos, notificaciones, incidencias, reagendado y registro de auditoría. Backend Express + MongoDB, frontend React + Tailwind, desplegado en Render y Vercel. Instrucciones de instalación y referencia completa de la API en las secciones anteriores.
+Plataforma de recogida de residuos a domicilio. El cliente solicita una recogida, paga y un rider la acepta y la completa. Incluye roles de usuario y rider, 16 tipos de residuo, mapa, pagos, notificaciones, incidencias, reagendado y registro de auditoría. Backend Express + MongoDB, frontend React + Tailwind, desplegado en Render y Vercel. Incluye `/health` (liveness) y `/ready` (readiness) y un blueprint `render.yaml` con la configuración del servicio. Instrucciones de instalación y referencia completa de la API en las secciones anteriores.
