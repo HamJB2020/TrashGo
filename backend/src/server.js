@@ -13,9 +13,10 @@ app.use(cors({
       process.env.FRONTEND_URL,
       'http://localhost:3000',
       'https://trashgo.vercel.app',
+      'https://trash-go-ashy.vercel.app',
     ].filter(Boolean);
 
-    if (!origin || allowed.includes(origin) || origin.endsWith('.vercel.app')) {
+    if (!origin || allowed.includes(origin)) {
       callback(null, true);
     } else {
       callback(new Error('No autorizado por CORS'));
